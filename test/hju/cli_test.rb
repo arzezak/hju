@@ -84,6 +84,32 @@ class CLITest < Minitest::Test
     assert_requested switch
   end
 
+  def test_lights_reports_an_error_status_from_the_bridge
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(status: 500)
+
+    status, stdout, stderr = hju("lights")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "The bridge at bridge.test answered 500.\n", stderr
+  end
+
+  def test_lights_reports_a_reply_that_is_not_json
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: "<html></html>")
+
+    status, stdout, stderr = hju("lights")
+
+    assert_equal 1, status
+    assert_empty stdout
+
+    assert_equal(
+      "The bridge at bridge.test sent a reply that is not JSON.\n",
+      stderr
+    )
+  end
+
   def test_on_sets_the_brightness
     write_config
     stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
@@ -158,6 +184,16 @@ class CLITest < Minitest::Test
     assert_equal "Invalid option: --blink. Run `hju help`.\n", stderr
   end
 
+  def test_on_rejects_a_stray_argument
+    write_config
+
+    status, stdout, stderr = hju("on", "Desk", "extra")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "Unknown command. Run `hju help`.\n", stderr
+  end
+
   def test_on_rejects_a_brightness_out_of_range
     write_config
 
@@ -198,6 +234,14 @@ class CLITest < Minitest::Test
     assert_equal 1, status
     assert_empty stdout
     assert_equal "Living is unreachable.\n", stderr
+  end
+
+  def test_help_prints_the_usage
+    status, stdout, stderr = hju("help")
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal Hju::CLI::USAGE, stdout
   end
 
   def test_version_prints_the_version
