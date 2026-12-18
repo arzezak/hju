@@ -58,6 +58,54 @@ class CLITest < Minitest::Test
     refute_includes stderr, KEY
   end
 
+  def test_on_turns_a_light_on_by_name
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+    switch = stub_switch(light: 3, on: true)
+
+    status, stdout, stderr = hju("on", "desk")
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal "Desk is on.\n", stdout
+    assert_requested switch
+  end
+
+  def test_off_turns_a_light_off_by_identifier
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+    switch = stub_switch(light: 3, on: false)
+
+    status, stdout, stderr = hju("off", "3")
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal "Desk is off.\n", stdout
+    assert_requested switch
+  end
+
+  def test_on_rejects_a_light_that_does_not_exist
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+
+    status, stdout, stderr = hju("on", "Kitchen")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "No light matches Kitchen. Run `hju lights`.\n", stderr
+  end
+
+  def test_on_rejects_an_unreachable_light
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+
+    status, stdout, stderr = hju("on", "Living")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "Living is unreachable.\n", stderr
+  end
+
   def test_version_prints_the_version
     status, stdout, _stderr = hju("version")
 

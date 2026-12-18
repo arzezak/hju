@@ -43,6 +43,12 @@ module TestSupport
     File.write(path, YAML.dump(settings))
   end
 
+  def stub_switch(light:, on:)
+    stub_request(:put, "#{LIGHTS_URL}/#{light}/state")
+      .with(body: JSON.generate(on:))
+      .to_return(body: fixture("switched.json"))
+  end
+
   def fixture(name)
     File.read(File.join(FIXTURES, name))
   end

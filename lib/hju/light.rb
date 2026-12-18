@@ -11,5 +11,9 @@ module Hju
         reachable: state.fetch("reachable")
       )
     end
+
+    def matches?(reference)
+      [identifier, name.downcase].include?(reference.downcase)
+    end
   end
 end

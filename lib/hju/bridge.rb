@@ -24,15 +24,28 @@ module Hju
     end
 
     def lights
-      get("lights").map do |identifier, attributes|
+      call("GET", "lights").map do |identifier, attributes|
         Light.from_bridge(identifier, attributes)
       end
     end
 
+    def switch(reference, on:)
+      light = find(reference)
+      raise Error, "#{light.name} is unreachable." unless light.reachable
+
+      call("PUT", "lights/#{light.identifier}/state", JSON.generate(on:))
+      light
+    end
+
     private
 
-    def get(resource)
-      response = request("/api/#{@key}/#{resource}")
+    def find(reference)
+      lights.find { |light| light.matches?(reference) } ||
+        raise(Error, "No light matches #{reference}. Run `hju lights`.")
+    end
+
+    def call(verb, resource, body = nil)
+      response = request(verb, "/api/#{@key}/#{resource}", body)
 
       unless response.is_a?(Net::HTTPSuccess)
         raise Error, "The bridge at #{@host} answered #{response.code}."
@@ -45,9 +58,9 @@ module Hju
       raise Error, "The bridge at #{@host} sent a reply that is not JSON."
     end
 
-    def request(path)
+    def request(verb, path, body)
       Net::HTTP.start(@host, 443, **CONNECTION_OPTIONS) do |http|
-        http.get(path)
+        http.send_request(verb, path, body)
       end
     end
 

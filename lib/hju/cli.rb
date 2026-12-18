@@ -4,9 +4,11 @@ module Hju
       Usage: hju COMMAND
 
       Commands:
-        lights     List the lights on the bridge
-        version    Print the version
-        help       Show this help
+        lights       List the lights on the bridge
+        on LIGHT     Turn a light on, by ID or name
+        off LIGHT    Turn a light off, by ID or name
+        version      Print the version
+        help         Show this help
     TEXT
 
     LIGHT_HEADERS = %w[ID NAME STATE BRIGHTNESS REACHABLE].freeze
@@ -20,6 +22,7 @@ module Hju
     def run(argv)
       case argv
       in ["lights"] then list_lights
+      in ["on" | "off" => state, reference] then switch(reference, state)
       in ["version" | "--version"] then @stdout.puts(VERSION)
       in [] | ["help" | "--help" | "-h"] then @stdout.puts(USAGE)
       else raise Error, "Unknown command. Run `hju help`."
@@ -43,6 +46,11 @@ module Hju
       end
 
       @stdout.puts(Table.render(LIGHT_HEADERS, rows))
+    end
+
+    def switch(reference, state)
+      light = bridge.switch(reference, on: state == "on")
+      @stdout.puts("#{light.name} is #{state}.")
     end
 
     def bridge

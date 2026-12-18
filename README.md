@@ -1,13 +1,21 @@
 # hju
 
-A command-line client for a Philips Hue bridge on your local network. It lists the lights and their state.
+A command-line client for a Philips Hue bridge on your local network. It lists the lights and turns them on and off.
 
 ```
 $ hju lights
 ID  NAME    STATE  BRIGHTNESS  REACHABLE
 1   Living  off    50%         no
 3   Desk    on     100%        yes
+
+$ hju off Desk
+Desk is off.
+
+$ hju on 3
+Desk is on.
 ```
+
+`on` and `off` take a light's ID or its name. Quote a name that has spaces: `hju on "Living 1"`.
 
 ## Install
 
