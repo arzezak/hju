@@ -1,4 +1,6 @@
 module Hju
+  FULL_BRIGHTNESS = 254.0
+
   Light = Data.define(:identifier, :name, :on, :brightness, :reachable) do
     def self.from_bridge(identifier, attributes)
       state = attributes.fetch("state")
@@ -7,9 +9,13 @@ module Hju
         identifier:,
         name: attributes.fetch("name"),
         on: state.fetch("on"),
-        brightness: (state.fetch("bri", 0) / 254.0 * 100).round,
+        brightness: (state.fetch("bri", 0) / FULL_BRIGHTNESS * 100).round,
         reachable: state.fetch("reachable")
       )
+    end
+
+    def self.bridge_brightness(percent)
+      (percent / 100.0 * FULL_BRIGHTNESS).round
     end
 
     def matches?(reference)

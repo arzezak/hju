@@ -84,6 +84,39 @@ class CLITest < Minitest::Test
     assert_requested switch
   end
 
+  def test_on_sets_the_brightness
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+    switch = stub_switch(light: 3, on: true, bri: 127)
+
+    status, stdout, stderr = hju("on", "Desk", "--brightness", "50")
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal "Desk is on at 50%.\n", stdout
+    assert_requested switch
+  end
+
+  def test_on_rejects_a_brightness_out_of_range
+    write_config
+
+    status, stdout, stderr = hju("on", "Desk", "--brightness", "150")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "Brightness must be a whole number from 1 to 100.\n", stderr
+  end
+
+  def test_on_rejects_a_brightness_that_is_not_a_number
+    write_config
+
+    status, stdout, stderr = hju("on", "Desk", "--brightness", "dim")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "Brightness must be a whole number from 1 to 100.\n", stderr
+  end
+
   def test_on_rejects_a_light_that_does_not_exist
     write_config
     stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))

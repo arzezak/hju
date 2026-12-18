@@ -1,6 +1,6 @@
 # hju
 
-A command-line client for a Philips Hue bridge on your local network. It lists the lights and turns them on and off.
+A command-line client for a Philips Hue bridge on your local network. It lists the lights, turns them on and off and sets their brightness.
 
 ```
 $ hju lights
@@ -13,9 +13,12 @@ Desk is off.
 
 $ hju on 3
 Desk is on.
+
+$ hju on Desk --brightness 50
+Desk is on at 50%.
 ```
 
-`on` and `off` take a light's ID or its name. Quote a name that has spaces: `hju on "Living 1"`.
+`on` and `off` take a light's ID or its name. Quote a name that has spaces: `hju on "Living 1"`. `--brightness` takes a whole number from 1 to 100.
 
 ## Install
 
