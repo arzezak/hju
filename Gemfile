@@ -5,4 +5,5 @@ gemspec
 gem "minitest"
 gem "rake"
 gem "standard"
+gem "swarf"
 gem "webmock"
