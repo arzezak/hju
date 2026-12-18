@@ -1,17 +1,26 @@
+require "optparse"
+
 module Hju
   class CLI
     USAGE = <<~TEXT.freeze
       Usage: hju COMMAND
 
       Commands:
-        lights                       List the lights on the bridge
-        on LIGHT [--brightness N]    Turn a light on, at N percent if given
-        off LIGHT                    Turn a light off
-        version                      Print the version
-        help                         Show this help
+        lights                List the lights on the bridge
+        on LIGHT [OPTIONS]    Turn a light on
+        off LIGHT             Turn a light off
+        version               Print the version
+        help                  Show this help
+
+      Options for on:
+        --brightness PERCENT    A whole number from 1 to 100
+        --color NAME            A color from the list below
 
       LIGHT is a light's ID or its name.
+      Colors: #{COLOR_STATES.keys.join(", ")}
     TEXT
+
+    UNKNOWN_COMMAND = "Unknown command. Run `hju help`.".freeze
 
     LIGHT_HEADERS = %w[ID NAME STATE BRIGHTNESS REACHABLE].freeze
 
@@ -24,11 +33,11 @@ module Hju
     def run(argv)
       case argv
       in ["lights"] then list_lights
-      in ["on" | "off" => state, reference] then switch(reference, state)
-      in ["on", reference, "--brightness", level] then dim(reference, level)
+      in ["on", reference, *arguments] then switch_on(reference, arguments)
+      in ["off", reference] then switch_off(reference)
       in ["version" | "--version"] then @stdout.puts(VERSION)
       in [] | ["help" | "--help" | "-h"] then @stdout.puts(USAGE)
-      else raise Error, "Unknown command. Run `hju help`."
+      else raise Error, UNKNOWN_COMMAND
       end
     rescue Error => error
       @stderr.puts(error.message)
@@ -51,20 +60,46 @@ module Hju
       @stdout.puts(Table.render(LIGHT_HEADERS, rows))
     end
 
-    def switch(reference, state)
-      light = bridge.switch(reference, on: state == "on")
-      @stdout.puts("#{light.name} is #{state}.")
+    def switch_on(reference, arguments)
+      options = light_options(arguments)
+      light = bridge.switch(reference, on: true, **options)
+      @stdout.puts("#{light.name} is #{summary(**options)}.")
     end
 
-    def dim(reference, level)
-      brightness = Integer(level, 10, exception: false)
+    def switch_off(reference)
+      light = bridge.switch(reference, on: false)
+      @stdout.puts("#{light.name} is off.")
+    end
 
-      unless (1..100).cover?(brightness)
-        raise Error, "Brightness must be a whole number from 1 to 100."
+    def light_options(arguments)
+      options = {}
+      parser = OptionParser.new
+
+      parser.on("--brightness PERCENT") do |level|
+        options[:brightness] = percentage(level)
       end
 
-      light = bridge.switch(reference, on: true, brightness:)
-      @stdout.puts("#{light.name} is on at #{brightness}%.")
+      parser.on("--color NAME") do |name|
+        options[:color] = Color.named(name)
+      end
+
+      raise Error, UNKNOWN_COMMAND unless parser.parse(arguments).empty?
+
+      options
+    rescue OptionParser::ParseError => error
+      raise Error, "#{error.message.capitalize}. Run `hju help`."
+    end
+
+    def percentage(level)
+      percent = Integer(level, 10, exception: false)
+      return percent if (1..100).cover?(percent)
+
+      raise Error, "Brightness must be a whole number from 1 to 100."
+    end
+
+    def summary(brightness: nil, color: nil)
+      details = [color && "in #{color.name}", brightness && "at #{brightness}%"]
+      ["on", *details.compact].join(" ")
     end
 
     def bridge

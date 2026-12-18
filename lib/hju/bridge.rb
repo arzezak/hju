@@ -29,13 +29,14 @@ module Hju
       end
     end
 
-    def switch(reference, on:, brightness: nil)
+    def switch(reference, on:, brightness: nil, color: nil)
       light = find(reference)
       raise Error, "#{light.name} is unreachable." unless light.reachable
 
-      state = {on:, bri: brightness && Light.bridge_brightness(brightness)}
-      body = JSON.generate(state.compact)
-      call("PUT", "lights/#{light.identifier}/state", body)
+      state = {on:}
+      state[:bri] = Light.bridge_brightness(brightness) if brightness
+      state.merge!(color.state) if color
+      call("PUT", "lights/#{light.identifier}/state", JSON.generate(state))
       light
     end
 

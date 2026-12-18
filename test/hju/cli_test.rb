@@ -97,6 +97,67 @@ class CLITest < Minitest::Test
     assert_requested switch
   end
 
+  def test_on_sets_the_color
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+    switch = stub_switch(light: 3, on: true, hue: 0, sat: 254)
+
+    status, stdout, stderr = hju("on", "Desk", "--color", "Red")
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal "Desk is on in red.\n", stdout
+    assert_requested switch
+  end
+
+  def test_on_sets_a_white_by_its_temperature
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+    switch = stub_switch(light: 3, on: true, ct: 454)
+
+    status, stdout, stderr = hju("on", "Desk", "--color", "warm")
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal "Desk is on in warm.\n", stdout
+    assert_requested switch
+  end
+
+  def test_on_sets_the_color_and_the_brightness_together
+    write_config
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("lights.json"))
+    switch = stub_switch(light: 3, on: true, bri: 254, hue: 0, sat: 254)
+
+    status, stdout, stderr = hju(
+      "on", "Desk", "--color", "red", "--brightness", "100"
+    )
+
+    assert_equal 0, status
+    assert_empty stderr
+    assert_equal "Desk is on in red at 100%.\n", stdout
+    assert_requested switch
+  end
+
+  def test_on_rejects_a_color_it_does_not_know
+    write_config
+
+    status, stdout, stderr = hju("on", "Desk", "--color", "beige")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_match(/\AUnknown color beige\. Use one of: red, /, stderr)
+  end
+
+  def test_on_rejects_an_option_it_does_not_know
+    write_config
+
+    status, stdout, stderr = hju("on", "Desk", "--blink")
+
+    assert_equal 1, status
+    assert_empty stdout
+    assert_equal "Invalid option: --blink. Run `hju help`.\n", stderr
+  end
+
   def test_on_rejects_a_brightness_out_of_range
     write_config
 
