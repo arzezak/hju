@@ -1,0 +1,37 @@
+# hju
+
+A command-line client for a Philips Hue bridge on your local network. It lists the lights and their state.
+
+```
+$ hju lights
+ID  NAME    STATE  BRIGHTNESS  REACHABLE
+1   Living  off    50%         no
+3   Desk    on     100%        yes
+```
+
+## Install
+
+hju needs Ruby 3.4 or later. It is not on RubyGems yet: clone the repository, run `bundle install` and use `bundle exec exe/hju`.
+
+## Set up
+
+hju reads `~/.config/hju/config.yml`:
+
+```yaml
+bridge_host: ecb5fa000000.local
+key: the-application-key-of-your-bridge
+```
+
+- `bridge_host` is the bridge's hostname or IP address. `dns-sd -B _hue._tcp` finds it on a Mac.
+- `key` is an application key. To create one, press the button on the bridge, then within 30 seconds run `curl -sk -X POST https://BRIDGE_HOST/api -d '{"devicetype":"hju"}'` and copy `username` from the reply.
+
+Keep the file private (`chmod 600`): the key gives full control of the bridge.
+
+## Limits
+
+- hju works only on the same network as the bridge.
+- It does not verify the bridge's TLS certificate, which names the bridge ID and not its hostname.
+
+## Development
+
+`bundle exec rake` runs the tests and the linter. No test touches the network.

@@ -1,0 +1,7 @@
+require "bundler/setup"
+require "minitest/test_task"
+require "standard/rake"
+
+Minitest::TestTask.create
+
+task default: %i[test standard]
