@@ -38,8 +38,7 @@ class CLITest < Minitest::Test
 
   def test_lights_reports_a_key_the_bridge_rejects
     write_config
-    rejection = '[{"error":{"type":1,"address":"/lights","description":"unauthorized user"}}]'
-    stub_request(:get, LIGHTS_URL).to_return(body: rejection)
+    stub_request(:get, LIGHTS_URL).to_return(body: fixture("unauthorized.json"))
 
     status, stdout, stderr = hju("lights")
 

@@ -2,9 +2,9 @@ module Hju
   module Table
     def self.render(headers, rows)
       lines = [headers, *rows]
-      widths = headers.each_index.map { |column| lines.map { |cells| cells[column].length }.max }
-
-      lines.map { |cells| cells.zip(widths).map { |cell, width| cell.ljust(width) }.join("  ").rstrip }.join("\n")
+      widths = lines.transpose.map { |column| column.map(&:length).max }
+      row_format = widths.map { |width| "%-#{width}s" }.join("  ")
+      lines.map { |cells| format(row_format, *cells).rstrip }.join("\n")
     end
   end
 end

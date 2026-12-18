@@ -33,7 +33,13 @@ module Hju
 
     def list_lights
       rows = bridge.lights.map do |light|
-        [light.identifier, light.name, light.on ? "on" : "off", "#{light.brightness}%", light.reachable ? "yes" : "no"]
+        [
+          light.identifier,
+          light.name,
+          light.on ? "on" : "off",
+          "#{light.brightness}%",
+          light.reachable ? "yes" : "no"
+        ]
       end
 
       @stdout.puts(Table.render(LIGHT_HEADERS, rows))
@@ -41,7 +47,6 @@ module Hju
 
     def bridge
       config = Config.new(env: @env)
-
       Bridge.new(host: config.bridge_host, key: config.key)
     end
   end

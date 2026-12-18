@@ -14,26 +14,23 @@ module Hju
       setting(:key)
     end
 
-    def path
-      config_home = @env.fetch("XDG_CONFIG_HOME") { File.join(@env.fetch("HOME"), ".config") }
-
-      File.join(config_home, "hju", "config.yml")
-    end
-
     private
 
     def setting(name)
+      unless File.exist?(path)
+        raise Error, "No config found at #{path}. See the README to create it."
+      end
+
+      settings = YAML.safe_load_file(path, symbolize_names: true) || {}
       settings.fetch(name) { raise Error, "#{name} is missing from #{path}." }
     end
 
-    def settings
-      @settings ||= load
+    def path
+      File.join(config_home, "hju", "config.yml")
     end
 
-    def load
-      raise Error, "No config found at #{path}. See the README to create it." unless File.exist?(path)
-
-      YAML.safe_load_file(path, symbolize_names: true) || {}
+    def config_home
+      @env.fetch("XDG_CONFIG_HOME") { File.join(@env.fetch("HOME"), ".config") }
     end
   end
 end
