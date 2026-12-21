@@ -22,7 +22,7 @@ module Hju
 
     UNKNOWN_COMMAND = "Unknown command. Run `hju help`.".freeze
 
-    LIGHT_HEADERS = %w[ID NAME STATE BRIGHTNESS REACHABLE].freeze
+    LIGHT_HEADERS = %w[ID NAME STATE BRIGHTNESS COLOR REACHABLE].freeze
 
     def initialize(stdout: $stdout, stderr: $stderr, env: ENV)
       @stdout = stdout
@@ -53,6 +53,7 @@ module Hju
           light.name,
           light.on ? "on" : "off",
           "#{light.brightness}%",
+          light.color&.name || "-",
           light.reachable ? "yes" : "no"
         ]
       end

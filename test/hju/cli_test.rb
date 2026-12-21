@@ -13,10 +13,19 @@ class CLITest < Minitest::Test
     assert_empty stderr
 
     assert_equal <<~TABLE, stdout
-      ID  NAME    STATE  BRIGHTNESS  REACHABLE
-      1   Living  off    50%         no
-      3   Desk    on     100%        yes
+      ID  NAME    STATE  BRIGHTNESS  COLOR  REACHABLE
+      1   Living  off    50%         warm   no
+      3   Desk    on     100%        red    yes
     TABLE
+  end
+
+  def test_lights_names_the_color_nearest_to_the_hue
+    assert_equal "red", listed_color(colormode: "xy", hue: 65497)
+    assert_equal "blue", listed_color(colormode: "hs", hue: 46000)
+  end
+
+  def test_lights_shows_a_dash_for_a_light_without_color
+    assert_equal "-", listed_color
   end
 
   def test_lights_explains_a_missing_config
@@ -257,5 +266,17 @@ class CLITest < Minitest::Test
     assert_equal 1, status
     assert_empty stdout
     assert_equal "Unknown command. Run `hju help`.\n", stderr
+  end
+
+  private
+
+  def listed_color(**state)
+    write_config
+    light = {name: "Desk", state: {on: true, reachable: true, **state}}
+    stub_request(:get, LIGHTS_URL).to_return(body: JSON.generate("3" => light))
+
+    _status, stdout, _stderr = hju("lights")
+
+    stdout.lines.last.split.fetch(4)
   end
 end

@@ -12,6 +12,8 @@ module Hju
     "cool" => {ct: 153}
   }.freeze
 
+  HUE_CIRCLE = 65536
+
   Color = Data.define(:name, :state) do
     def self.named(name)
       state = COLOR_STATES.fetch(name.downcase) do
@@ -21,5 +23,33 @@ module Hju
 
       new(name: name.downcase, state:)
     end
+
+    def self.nearest(light_state)
+      case light_state["colormode"]
+      when "ct"
+        temperature = light_state.fetch("ct")
+        closest(:ct) { |candidate| (candidate - temperature).abs }
+      when "hs", "xy"
+        hue = light_state.fetch("hue")
+        closest(:hue) { |candidate| hue_distance(candidate, hue) }
+      end
+    end
+
+    def self.closest(attribute)
+      candidates = COLOR_STATES.select { |_, state| state.key?(attribute) }
+
+      name, state = candidates.min_by do |_, candidate|
+        yield candidate.fetch(attribute)
+      end
+
+      new(name:, state:)
+    end
+    private_class_method :closest
+
+    def self.hue_distance(first, second)
+      distance = (first - second).abs
+      [distance, HUE_CIRCLE - distance].min
+    end
+    private_class_method :hue_distance
   end
 end

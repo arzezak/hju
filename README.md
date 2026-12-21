@@ -4,9 +4,9 @@ A command-line client for a Philips Hue bridge on your local network. It lists t
 
 ```
 $ hju lights
-ID  NAME    STATE  BRIGHTNESS  REACHABLE
-1   Living  off    50%         no
-3   Desk    on     100%        yes
+ID  NAME    STATE  BRIGHTNESS  COLOR  REACHABLE
+1   Living  off    50%         warm   no
+3   Desk    on     100%        red    yes
 
 $ hju off Desk
 Desk is off.
@@ -21,7 +21,7 @@ $ hju on Desk --color red --brightness 100
 Desk is on in red at 100%.
 ```
 
-`on` and `off` take a light's ID or its name. Quote a name that has spaces: `hju on "Living 1"`. `--brightness` takes a whole number from 1 to 100. `--color` takes one of `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, or a white: `warm`, `white`, `cool`.
+`on` and `off` take a light's ID or its name. Quote a name that has spaces: `hju on "Living 1"`. `--brightness` takes a whole number from 1 to 100. `--color` takes one of `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, or a white: `warm`, `white`, `cool`. `lights` shows the nearest of those names, or `-` for a light without color.
 
 ## Install
 

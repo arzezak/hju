@@ -1,6 +1,6 @@
 {
   "1": {
-    "state": {"on": false, "bri": 127, "hue": 8418, "sat": 140, "colormode": "ct", "reachable": false},
+    "state": {"on": false, "bri": 127, "hue": 8418, "sat": 140, "ct": 366, "colormode": "ct", "reachable": false},
     "type": "Extended color light",
     "name": "Living"
   },
