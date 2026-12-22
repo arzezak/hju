@@ -5,7 +5,7 @@ Gem::Specification.new do |spec|
   spec.version = Hju::VERSION
   spec.authors = ["Ariel Rzezak"]
   spec.summary = "A command-line client for a Philips Hue bridge on your local network"
-  spec.description = "Lists the lights on a Philips Hue bridge, for people at a terminal and for agents in a shell."
+  spec.description = "Lists the lights on a Philips Hue bridge, turns them on and off and sets their brightness and color, for people at a terminal and for agents in a shell."
   spec.homepage = "https://github.com/arzezak/hju"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.4"

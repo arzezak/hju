@@ -25,7 +25,11 @@ Desk is on in red at 100%.
 
 ## Install
 
-hju needs Ruby 3.4 or later. It is not on RubyGems yet: clone the repository, run `bundle install` and use `bundle exec exe/hju`.
+hju needs Ruby 3.4 or later:
+
+```
+gem install hju
+```
 
 ## Set up
 
